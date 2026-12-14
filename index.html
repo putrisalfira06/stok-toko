@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#166534">
+  <meta name="description" content="Aplikasi pribadi untuk memantau stok dan harga jual toko.">
+  <link rel="manifest" href="manifest.json">
+  <title>Stok Toko</title>
+  <style>
+    :root{--green:#166534;--green2:#15803d;--bg:#f4f7f5;--ink:#17231b;--muted:#6b7a70;--line:#e3eae5;--white:#fff;--red:#b42318;--amber:#a15c00;--shadow:0 8px 28px rgba(20,55,35,.07)}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button,input,select{font:inherit} button{cursor:pointer}
+    .app{max-width:1100px;margin:auto;padding:18px 16px 90px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 20px}
+    .brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:14px;background:var(--green);color:white;display:grid;place-items:center;font-size:22px}
+    h1{font-size:21px;margin:0;letter-spacing:-.4px} .sub{font-size:12px;color:var(--muted)}
+    .top-actions{display:flex;gap:8px}.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:650;background:var(--green);color:white}.btn.secondary{background:#e8f1eb;color:var(--green)}.btn.ghost{background:white;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#fff0ef;color:var(--red)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+    .stat,.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+    .stat .label{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:26px;margin-top:5px;letter-spacing:-.6px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.search{flex:1;min-width:190px;position:relative}.search input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:13px;background:white;outline:none}.search span{position:absolute;left:14px;top:10px;color:var(--muted)}
+    select,input[type=text],input[type=number]{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:white;width:100%;outline-color:#86b99a}
+    .toolbar select{width:auto;min-width:150px}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 10px}.section-title h2{font-size:17px;margin:0}
+    .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .item{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow);min-width:0}
+    .item-top{display:flex;justify-content:space-between;gap:8px}.item h3{margin:0 0 4px;font-size:16px;overflow-wrap:anywhere}.pill{font-size:11px;border-radius:99px;padding:4px 8px;background:#edf5ef;color:var(--green);white-space:nowrap;height:max-content}
+    .price{font-weight:750;font-size:18px;margin:12px 0 2px}.muted{color:var(--muted);font-size:12px}.stockline{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+    .low{color:var(--red);font-weight:700}.good{color:var(--green);font-weight:700}.item-actions{display:flex;gap:7px;margin-top:12px}.item-actions button{flex:1;padding:9px 6px;font-size:12px}
+    .empty{grid-column:1/-1;text-align:center;padding:36px 15px;color:var(--muted);background:white;border:1px dashed #cbd8ce;border-radius:16px}
+    .bottomnav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+    .navinner{width:min(700px,100%);display:flex;justify-content:space-around}.navbtn{border:0;background:none;color:var(--muted);font-size:11px;display:grid;gap:3px;justify-items:center;padding:3px 12px}.navbtn b{font-size:19px}.navbtn.active{color:var(--green);font-weight:700}
+    .modal{display:none;position:fixed;inset:0;background:rgba(10,25,15,.45);z-index:10;align-items:flex-end;justify-content:center;padding:12px}.modal.show{display:flex}.dialog{background:white;border-radius:22px 22px 16px 16px;padding:20px;width:min(520px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0003}
+    .dialog h2{margin:0 0 16px;font-size:19px}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:700;color:#526258;margin-bottom:6px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dialog-actions{display:flex;gap:8px;margin-top:18px}.dialog-actions button{flex:1}
+    .notice{font-size:12px;color:var(--muted);background:#f3f7f4;border-radius:10px;padding:10px;margin-top:12px}
+    #toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:#17231b;color:white;padding:10px 15px;border-radius:99px;font-size:13px;display:none;z-index:20;max-width:90%;text-align:center}
+    @media(max-width:620px){.app{padding:14px 12px 88px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}.items{grid-template-columns:1fr}.top-actions .btn{padding:10px}.toolbar select{flex:1}.section-title{margin-top:17px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">▦</div><div><h1>Stok Toko</h1><div class="sub">Catatan persediaan pribadi</div></div></div>
+    <div class="top-actions"><button class="btn secondary" id="backupBtn" title="Backup data">Backup</button><button class="btn" id="addBtn">＋ Barang</button></div>
+  </header>
+  <section class="stats">
+    <div class="stat"><div class="label">Jenis barang</div><strong id="totalCount">0</strong></div>
+    <div class="stat"><div class="label">Stok menipis</div><strong id="lowCount">0</strong></div>
+    <div class="stat"><div class="label">Kategori</div><strong id="categoryCount">0</strong></div>
+  </section>
+  <div class="section-title"><h2>Daftar barang</h2><span class="muted" id="resultCount">0 barang</span></div>
+  <div class="toolbar">
+    <div class="search"><span>⌕</span><input id="search" type="text" placeholder="Cari nama barang..."></div>
+    <select id="categoryFilter" aria-label="Filter kategori">
+      <option value="">Semua kategori</option><option>Bahan kue</option><option>Sembako harian</option><option>Plastik & kemasan</option><option>Lainnya</option>
+    </select>
+  </div>
+  <main class="items" id="items"></main>
+  <div class="section-title"><h2>Pengelolaan data</h2></div>
+  <section class="panel">
+    <div style="font-weight:700;margin-bottom:5px">Cadangkan data barang</div>
+    <div class="muted">Simpan file backup secara berkala. Data aplikasi tersimpan di browser/perangkat ini.</div>
+    <div class="toolbar" style="margin-bottom:0"><button class="btn secondary" id="exportBtn">Unduh backup</button><button class="btn ghost" id="importBtn">Pulihkan backup</button><input id="fileInput" type="file" accept="application/json" hidden></div>
+    <div class="notice">Penting: jangan hapus data browser atau aplikasi sebelum membuat backup. Backup tidak otomatis tersinkron ke HP/laptop lain.</div>
+  </section>
+</div>
+<nav class="bottomnav"><div class="navinner">
+  <button class="navbtn active" data-nav="all"><b>⌂</b>Semua</button>
+  <button class="navbtn" data-nav="low"><b>⚠</b>Menipis</button>
+  <button class="navbtn" data-nav="backup"><b>▣</b>Backup</button>
+</div></nav>
+<div class="modal" id="itemModal"><div class="dialog">
+  <h2 id="itemModalTitle">Tambah barang</h2>
+  <form id="itemForm">
+    <input id="itemId" type="hidden">
+    <div class="field"><label for="name">Nama barang *</label><input id="name" type="text" required maxlength="70" placeholder="Contoh: Tepung terigu"></div>
+    <div class="formgrid">
+      <div class="field"><label for="category">Kategori *</label><select id="category" required><option>Bahan kue</option><option>Sembako harian</option><option>Plastik & kemasan</option><option>Lainnya</option></select></div>
+      <div class="field"><label for="unit">Satuan *</label><select id="unit" required><option>kg</option><option>gram</option><option>liter</option><option>ml</option><option>pcs</option><option>pak</option><option>bungkus</option><option>dus</option><option>ikat</option><option>karung</option><option>botol</option><option>lembar</option><option>roll</option><option>lainnya</option></select></div>
+    </div>
+    <div class="formgrid">
+      <div class="field"><label for="stock">Stok saat ini *</label><input id="stock" type="number" min="0" step="0.001" required value="0"></div>
+      <div class="field"><label for="minimum">Batas stok menipis</label><input id="minimum" type="number" min="0" step="0.001" value="5"></div>
+    </div>
+    <div class="field"><label for="price">Harga jual (Rp) *</label><input id="price" type="number" min="0" step="1" required placeholder="Contoh: 12000"></div>
+    <div class="dialog-actions"><button type="button" class="btn ghost" id="cancelItem">Batal</button><button class="btn" type="submit">Simpan barang</button></div>
+  </form>
+</div></div>
+<div class="modal" id="stockModal"><div class="dialog">
+  <h2 id="stockTitle">Stok masuk</h2><div class="muted" id="stockProduct"></div>
+  <form id="stockForm"><input id="stockItemId" type="hidden"><input id="stockMode" type="hidden">
+    <div class="field"><label for="stockAmount">Jumlah *</label><input id="stockAmount" type="number" min="0.001" step="0.001" required placeholder="Masukkan jumlah"></div>
+    <div class="notice" id="stockHint">Jumlah akan ditambahkan ke stok saat ini.</div>
+    <div class="dialog-actions"><button type="button" class="btn ghost" id="cancelStock">Batal</button><button class="btn" type="submit">Simpan perubahan</button></div>
+  </form>
+</div></div>
+<div id="toast"></div>
+<script>
+const KEY='stok-toko-v1';
+let products=load(), view='all';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(products));render()}
+function rupiah(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display='none',2400)}
+function render(){
+  const q=document.getElementById('search').value.toLowerCase().trim(), cat=document.getElementById('categoryFilter').value;
+  document.getElementById('totalCount').textContent=products.length;
+  document.getElementById('lowCount').textContent=products.filter(p=>Number(p.stock)<=Number(p.minimum)).length;
+  document.getElementById('categoryCount').textContent=new Set(products.map(p=>p.category)).size;
+  let list=products.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!cat||p.category===cat)&&(view!=='low'||Number(p.stock)<=Number(p.minimum)));
+  document.getElementById('resultCount').textContent=list.length+' barang';
+  const root=document.getElementById('items');
+  if(!list.length){root.innerHTML='<div class="empty"><div style="font-size:30px;margin-bottom:8px">▦</div><b>Belum ada barang di daftar ini</b><div class="muted" style="margin-top:5px">Tekan tombol “＋ Barang” untuk mulai mencatat stok.</div></div>';return}
+  root.innerHTML=list.map(p=>`<article class="item">
+    <div class="item-top"><div><h3>${esc(p.name)}</h3><div class="muted">${esc(p.category)} · per ${esc(p.unit)}</div></div><span class="pill">${Number(p.stock)<=Number(p.minimum)?'Menipis':'Tersedia'}</span></div>
+    <div class="price">${rupiah(p.price)}</div><div class="muted">Harga jual / ${esc(p.unit)}</div>
+    <div class="stockline"><span class="muted">Stok tersedia</span><strong class="${Number(p.stock)<=Number(p.minimum)?'low':'good'}">${Number(p.stock).toLocaleString('id-ID')} ${esc(p.unit)}</strong></div>
+    <div class="item-actions"><button class="btn secondary" onclick="openStock('${p.id}','in')">＋ Masuk</button><button class="btn secondary" onclick="openStock('${p.id}','out')">− Keluar</button></div>
+    <div class="item-actions"><button class="btn ghost" onclick="editItem('${p.id}')">Edit</button><button class="btn ghost" onclick="deleteItem('${p.id}')">Hapus</button></div>
+  </article>`).join('');
+}
+function showModal(id){document.getElementById(id).classList.add('show')}
+function hideModal(id){document.getElementById(id).classList.remove('show')}
+function openItem(p){document.getElementById('itemForm').reset();document.getElementById('itemId').value=p?.id||'';document.getElementById('itemModalTitle').textContent=p?'Edit barang':'Tambah barang';
+  if(p){for(let k of ['name','category','unit','stock','minimum','price'])document.getElementById(k).value=p[k]}
+  else{document.getElementById('stock').value=0;document.getElementById('minimum').value=5}
+  showModal('itemModal')}
+function editItem(id){let p=products.find(x=>x.id===id);if(p)openItem(p)}
+function deleteItem(id){let p=products.find(x=>x.id===id);if(p&&confirm('Hapus '+p.name+' dari daftar barang?')){products=products.filter(x=>x.id!==id);save();toast('Barang dihapus')}}
+function openStock(id,mode){let p=products.find(x=>x.id===id);if(!p)return;document.getElementById('stockItemId').value=id;document.getElementById('stockMode').value=mode;document.getElementById('stockTitle').textContent=mode==='in'?'Stok masuk':'Stok keluar';document.getElementById('stockProduct').textContent=p.name+' · stok sekarang '+p.stock+' '+p.unit;document.getElementById('stockHint').textContent=mode==='in'?'Jumlah akan ditambahkan ke stok saat ini.':'Jumlah akan dikurangi dari stok saat ini.';document.getElementById('stockAmount').value='';showModal('stockModal')}
+document.getElementById('addBtn').onclick=()=>openItem();
+document.getElementById('cancelItem').onclick=()=>hideModal('itemModal');
+document.getElementById('cancelStock').onclick=()=>hideModal('stockModal');
+document.getElementById('itemForm').onsubmit=e=>{e.preventDefault();let id=document.getElementById('itemId').value;let p={id:id||crypto.randomUUID(),name:document.getElementById('name').value.trim(),category:document.getElementById('category').value,unit:document.getElementById('unit').value,stock:Number(document.getElementById('stock').value),minimum:Number(document.getElementById('minimum').value||0),price:Number(document.getElementById('price').value)};if(id)products=products.map(x=>x.id===id?p:x);else products.push(p);save();hideModal('itemModal');toast(id?'Perubahan disimpan':'Barang ditambahkan')};
+document.getElementById('stockForm').onsubmit=e=>{e.preventDefault();let p=products.find(x=>x.id===document.getElementById('stockItemId').value),amount=Number(document.getElementById('stockAmount').value),mode=document.getElementById('stockMode').value;if(!p||amount<=0)return;if(mode==='out'&&amount>p.stock){toast('Stok tidak mencukupi');return}p.stock=Number((p.stock+(mode==='in'?amount:-amount)).toFixed(3));save();hideModal('stockModal');toast(mode==='in'?'Stok berhasil ditambahkan':'Stok berhasil dikurangi')};
+document.getElementById('search').oninput=render;document.getElementById('categoryFilter').onchange=render;
+document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.navbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');view=b.dataset.nav;if(view==='backup'){document.getElementById('backupBtn').scrollIntoView({behavior:'smooth'});view='all'}render()});
+function exportData(){let blob=new Blob([JSON.stringify({app:'Stok Toko',version:1,exportedAt:new Date().toISOString(),products},null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='backup-stok-toko-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);toast('File backup diunduh')}
+document.getElementById('exportBtn').onclick=exportData;document.getElementById('backupBtn').onclick=exportData;
+document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.products))throw Error();if(confirm('Pulihkan backup? Daftar barang saat ini akan diganti.')){products=data.products;save();toast('Backup berhasil dipulihkan')}}catch(err){alert('File backup tidak valid.')}e.target.value=''};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body>
+</html>
